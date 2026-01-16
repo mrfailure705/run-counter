@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cricket Run Counter</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b132b;
+            color: #fff;
+            padding-bottom: 70px;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px;
+            background: #1c2541;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+
+        .container {
+            padding: 15px;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        input.team-name {
+            width: 48%;
+            padding: 8px;
+            margin: 5px 1%;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin: 6px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            background: #3a506b;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .big {
+            font-size: 22px;
+        }
+
+        .green {
+            background: #2ecc71;
+        }
+
+        .red {
+            background: #e74c3c;
+        }
+
+        .orange {
+            background: #f39c12;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 22px;
+            margin: 5px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        #noBallBox,
+        #wideBox {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .no-ball-grid,
+        .wide-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        footer {
+            background: #1c2541;
+            color: #fff;
+            text-align: center;
+            padding: 10px 5px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        footer img {
+            width: 25px;
+            height: auto;
+            border-radius: 50%;
+        }
+
+        #popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #3a506b;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            z-index: 100;
+            text-align: center;
+        }
+
+        #popup button {
+            width: auto;
+            padding: 10px 20px;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #fff;
+        }
+
+        th {
+            background: #3a506b;
+        }
+
+        /* Splash Screen */
+        #splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1c2541;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            font-family: Arial, sans-serif;
+        }
+
+        #splashContent h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        #splashContent p {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div id="splash">
+        <div id="splashContent">
+            <h1>🏏 Cricket Run Counter</h1>
+            <p>Made by <strong>Amit Tiwari</strong></p>
+        </div>
+    </div>
+
+    <header>
+        🏏 RUN COUNTER
+    </header>
+
+    <div class="container">
+        <div style="display:flex; justify-content:space-between;">
+            <input type="text" id="teamAName" class="team-name" placeholder="Team A">
+            <input type="text" id="teamBName" class="team-name" placeholder="Team B">
+        </div>
+
+        <div class="score" id="innings">1st Innings</div>
+        <div class="score" id="batting">Batting: Team A</div>
+        <div class="score" id="score">0 / 0</div>
+        <div class="score" id="overs">0.0 Overs</div>
+        <div class="score" id="target">Target: -</div>
+        <div class="score" id="need">Need: -</div>
+
+        <div class="grid">
+            <button class="big green" onclick="addRun(1)">+1</button>
+            <button class="big green" onclick="addRun(2)">+2</button>
+            <button class="big green" onclick="addRun(3)">+3</button>
+            <button class="big green" onclick="addRun(4)">+4</button>
+            <button class="big red" onclick="wicket()">Wicket</button>
+            <button class="big orange" onclick="toggleNoBall()">No Ball</button>
+        </div>
+
+        <div id="noBallBox">
+            <div class="no-ball-grid">
+                <button onclick="addExtra(1)">+1</button>
+                <button onclick="addExtra(2)">+2</button>
+                <button onclick="addExtra(3)">+3</button>
+                <button onclick="addExtra(4)">+4</button>
+            </div>
+        </div>
+
+        <button class="big orange" onclick="toggleWide()">WIDE</button>
+        <div id="wideBox">
+            <div class="wide-grid">
+                <button onclick="addExtra(1)">+1</button>
+                <button onclick="addExtra(2)">+2</button>
+                <button onclick="addExtra(3)">+3</button>
+                <button onclick="addExtra(4)">+4</button>
+            </div>
+        </div>
+
+        <button onclick="undo()">Undo Last Ball</button>
+        <button onclick="endInnings()">End Innings</button>
+        <button onclick="resetMatch()">Reset Match</button>
+
+        <table id="scorecard">
+            <thead>
+                <tr>
+                    <th>Over</th>
+                    <th>Ball</th>
+                    <th>Runs</th>
+                    <th>Wicket</th>
+                    <th>Extra</th>
+                </tr>
+            </thead>
+            <tbody id="scorecardBody">
+            </tbody>
+        </table>
+    </div>
+
+    <!-- <footer>
+        <img src="https://usafiesta.com/wp-content/uploads/2025/11/Logo-scaled.jpg" alt="logo">
+        Made by Amit Tiwari
+        <img src="https://usafiesta.com/wp-content/uploads/2025/11/Logo-scaled.jpg" alt="logo">
+    </footer> -->
+    <footer>
+        <img src="https://usafiesta.com/wp-content/uploads/2025/11/Logo-scaled.jpg" alt="logo">
+        Made by <strong>© Amit Tiwari</strong>
+        <img src="https://usafiesta.com/wp-content/uploads/2025/11/Logo-scaled.jpg" alt="logo">
+    </footer>
+
+
+    <div id="popup">
+        <div id="popupText"></div>
+        <button onclick="closePopup()">OK</button>
+    </div>
+
+    <script>
+        let runs = 0, wickets = 0, balls = 0, extras = 0;
+        let innings = 1, firstInningsRuns = null, target = null;
+        let oversLimit = 20;
+        let lastBall = null;
+        const scorecardBody = document.getElementById("scorecardBody");
+
+        function addRun(r) {
+            lastBall = { runs: r, wicket: 0, extra: 0 };
+            runs += r;
+            ball();
+        }
+
+        function wicket() {
+            lastBall = { runs: 0, wicket: 1, extra: 0 };
+            wickets++;
+            ball();
+        }
+
+        function ball() {
+            balls++;
+            updateScorecard(lastBall);
+            update();
+            save();
+        }
+
+        function toggleNoBall() {
+            const box = document.getElementById("noBallBox");
+            box.style.display = box.style.display === "block" ? "none" : "block";
+            document.getElementById("wideBox").style.display = "none";
+        }
+
+        function toggleWide() {
+            const box = document.getElementById("wideBox");
+            box.style.display = box.style.display === "block" ? "none" : "block";
+            document.getElementById("noBallBox").style.display = "none";
+        }
+
+        function addExtra(r) {
+            extras += r;
+            lastBall = { runs: 0, wicket: 0, extra: r };
+            runs += r;
+            updateScorecard(lastBall);
+            update();
+            save();
+            document.getElementById("noBallBox").style.display = "none";
+            document.getElementById("wideBox").style.display = "none";
+        }
+
+        function updateScorecard(ballData) {
+            const overNumber = Math.floor((balls - 1) / 6) + 1;
+            const ballInOver = ((balls - 1) % 6) + 1;
+
+            if (ballInOver === 1) {
+                const trOver = document.createElement("tr");
+                trOver.innerHTML = `<td colspan="5" style="background:#2c3e50;">Over ${overNumber}</td>`;
+                scorecardBody.appendChild(trOver);
+            }
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${overNumber}</td><td>${ballInOver}</td><td>${ballData.runs}</td><td>${ballData.wicket}</td><td>${ballData.extra}</td>`;
+            scorecardBody.appendChild(tr);
+        }
+
+        function update() {
+            const teamA = document.getElementById("teamAName").value || "Team A";
+            const teamB = document.getElementById("teamBName").value || "Team B";
+
+            document.getElementById("score").innerText = `${runs} / ${wickets}`;
+            document.getElementById("overs").innerText = `${Math.floor(balls / 6)}.${balls % 6} Overs`;
+
+            if (innings === 2) {
+                const remaining = target - runs;
+                document.getElementById("target").innerText = `Target: ${target}`;
+                document.getElementById("need").innerText = remaining > 0 ? `Need ${remaining} runs` : "🎉 TEAM B WON!";
+                if (remaining <= 0 || balls >= oversLimit * 6) showPopup(`${teamB} WON!`);
+            } else {
+                if (balls >= oversLimit * 6) showPopup(`${teamA} innings ended`);
+            }
+        }
+
+        function endInnings() {
+            if (innings === 1) {
+                firstInningsRuns = runs;
+                target = firstInningsRuns + 1;
+                innings = 2;
+                runs = wickets = balls = extras = 0;
+                scorecardBody.innerHTML = "";
+                document.getElementById("innings").innerText = "2nd Innings";
+                const teamB = document.getElementById("teamBName").value || "Team B";
+                document.getElementById("batting").innerText = `Batting: ${teamB}`;
+                document.getElementById("target").innerText = `Target: ${target}`;
+                document.getElementById("need").innerText = `Need ${target} runs`;
+                update();
+                save();
+            }
+        }
+
+        function undo() {
+            if (balls === 0) return alert("No ball to undo");
+            const lastRow = scorecardBody.lastChild;
+            if (!lastRow) return;
+
+            if (lastRow.innerHTML.includes("Over")) {
+                scorecardBody.removeChild(lastRow);
+                undo();
+                balls--;
+                return;
+            }
+
+            const tdValues = lastRow.children;
+            runs -= parseInt(tdValues[2].innerText) + parseInt(tdValues[4].innerText);
+            wickets -= parseInt(tdValues[3].innerText);
+            scorecardBody.removeChild(lastRow);
+            balls--;
+            update();
+            save();
+        }
+
+        function resetMatch() {
+            if (!confirm("Reset Match?")) return;
+            runs = wickets = balls = extras = 0;
+            innings = 1;
+            firstInningsRuns = target = null;
+            scorecardBody.innerHTML = "";
+            localStorage.clear();
+            document.getElementById("innings").innerText = "1st Innings";
+            document.getElementById("batting").innerText = "Batting: Team A";
+            document.getElementById("target").innerText = "Target: -";
+            document.getElementById("need").innerText = "Need: -";
+            update();
+        }
+
+        function save() {
+            localStorage.setItem("match", JSON.stringify({ runs, wickets, balls, innings, firstInningsRuns, target, extras }));
+        }
+
+        let saved = JSON.parse(localStorage.getItem("match"));
+        if (saved) {
+            ({ runs, wickets, balls, innings, firstInningsRuns, target, extras } = saved);
+            document.getElementById("innings").innerText = innings === 1 ? "1st Innings" : "2nd Innings";
+            document.getElementById("batting").innerText = innings === 1 ? "Batting: Team A" : "Batting: Team B";
+            update();
+        }
+
+        function showPopup(message) {
+            const popup = document.getElementById("popup");
+            document.getElementById("popupText").innerText = message;
+            popup.style.display = "block";
+        }
+
+        function closePopup() {
+            document.getElementById("popup").style.display = "none";
+        }
+        // Splash Screen Timer
+        window.addEventListener("load", function () {
+            setTimeout(() => {
+                const splash = document.getElementById("splash");
+                splash.style.transition = "opacity 0.5s";
+                splash.style.opacity = 0;
+                setTimeout(() => splash.style.display = "none", 500);
+            }, 2500); // 2.5 seconds splash
+        });
+
+    </script>
+</body>
+
+</html>
